@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"strings"
 
 	"github.com/alibaba/open-code-review/internal/config/rules"
@@ -200,7 +201,7 @@ func runCoreDiff(opts coreDiffOptions) error {
 	if err != nil {
 		return fmt.Errorf("load rules: %w", err)
 	}
-	fileFilter = mergeCLIExcludes(fileFilter, splitPaths(opts.excludes))
+	fileFilter = mergeCLIExcludes(os.Stderr, runtime.GOOS, fileFilter, splitPaths(opts.excludes))
 
 	result, err := diff.ComputeCoreDiff(context.Background(), diff.CoreDiffOptions{
 		RepoDir:    resolvedRepo,

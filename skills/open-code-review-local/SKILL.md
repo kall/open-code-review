@@ -21,7 +21,7 @@ compatibility: >
 metadata:
   author: alibaba
   homepage: https://github.com/alibaba/open-code-review
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Open Code Review (Local / No-API-Key)
@@ -330,13 +330,23 @@ reporting.
   context (unchanged) lines. A snippet taken from a deleted (`-`) line can match
   the old-file side and return a line number that points at unrelated code in the
   new file.
-- **`ocr core prompt` emits raw templates.** The `main`/`plan`/`filter`/
-  `relocation` prompts contain unsubstituted placeholders (`{{diff}}`,
-  `{{system_rule}}`, `{{plan_guidance}}`, `{{plan_tools}}`, `{{change_files}}`,
-  `{{current_file_path}}`, `{{requirement_background}}`, `{diff}`,
-  `{existing_code}`, `{suggestion_content}`). Fill them from the `ocr core diff`
-  / `ocr core rule` output, or treat them as structural guidance — do not paste
-  them verbatim as if already resolved.
+- **`ocr core prompt` emits raw templates** with unsubstituted placeholders:
+  - `main` and `plan`: `{{diffs}}`, `{{system_rule}}`, `{{change_files}}`,
+    `{{related_changes}}`, `{{requirement_background}}`,
+    `{{current_system_date_time}}`. `main` adds `{{plan_guidance}}` and
+    `{{confirmed_comments}}`; `plan` adds `{{plan_tools}}`.
+  - `filter`: `{{diff}}`, `{{comments}}`.
+  - `relocation`: `{diff}`, `{existing_code}`, `{suggestion_content}`.
+
+  Fill them from the `ocr core diff` / `ocr core rule` output, or treat them as
+  structural guidance — do not paste them verbatim as if already resolved. Leave
+  `{{related_changes}}` (context derived from file groups) and
+  `{{confirmed_comments}}` (findings from earlier review rounds) empty: this
+  skill reviews each file on its own, in one round.
+- **PLAN runs by default here, but not in `ocr review`.** `ocr review` plans only
+  when `--plan` is passed. This skill still plans every file with 50 or more
+  changed lines. Skip step 2b when the user asks for a faster review or for
+  `ocr review` defaults.
 - **Parity is unbenchmarked (U6).** This path has not been measured against
   `ocr review` on a sample PR set. It is a faithful reconstruction of the loop,
   not a certified equivalent.
